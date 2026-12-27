@@ -1,20 +1,26 @@
-# Ritme 3.0 — Personal Habit Journal
+# MyMomentum 4.0 — Premium Mobile Experience
+Update dari Ritme 3.0 Vercel Ready. HTML/CSS/JS statis, tanpa framework/dependensi eksternal.
 
-Aplikasi web statis (HTML, CSS, JavaScript). Tidak memerlukan backend, database, atau variabel environment. Tanpa dependensi eksternal.
+## Update project Vercel yang sudah ada (jangan buat project baru)
+1. Ekspor cadangan JSON dari Pengaturan di setiap perangkat yang memiliki data.
+2. Ekstrak ZIP.
+3. Buka repository ritme-habits-tracker, branch main, folder Ritme_3.0_Vercel_Ready.
+4. Upload index.html, style.css, app.js, README.md dan vercel.json untuk mengganti file lama.
+5. PENTING: pertahankan apple-touch-icon.png yang sudah ada di folder GitHub itu. ZIP sumber 3.0 tidak berisi file gambar tersebut. Jangan hapus atau ganti nama folder, domain, atau logo.
+6. Commit changes dan tunggu deployment Production di Vercel berstatus Ready.
+7. Buka kembali MyMomentum dari iPhone dengan koneksi internet. Tutup lalu buka lagi jika versi lama masih tampil. Jangan hapus web app jika masih ada data yang belum dicadangkan.
 
-## Jalankan lokal
-Ekstrak ZIP, lalu buka index.html di browser. Untuk lingkungan localhost, jalankan:
-```sh
-python -m http.server 8000
-```
-Buka http://localhost:8000.
+## Perubahan mobile
+- Header sticky, floating tab bar transparan, safe area untuk notch dan home indicator.
+- Ring progress, angka dan bar statistik animasi, efek centang, perpindahan halaman, filter dan kalender.
+- Sheet tambah/edit dengan transisi masuk/keluar; tombol lebih besar; font form 16px.
+- Pelacak mingguan berbentuk kartu di layar kecil; desktop tetap menggunakan tabel.
+- Dukungan prefers-reduced-motion; tidak menggunakan animasi berkepanjangan.
+- Identitas MyMomentum, tautan ikon iPhone existing, dan cache busting CSS/JS.
+- Pengecekan pergantian hari saat aplikasi terlihat, termasuk bila dibiarkan terbuka.
 
-## Deploy GitHub + Vercel
-1. Buat repository GitHub baru.
-2. Unggah seluruh isi ZIP ke root repository (bukan ZIP-nya).
-3. Buka Vercel, pilih Add New > Project dan impor repository.
-4. Pastikan Framework Preset: Other, Root Directory: ./, Build Command dan Install Command kosong, Output Directory: .
-5. Klik Deploy. Konfigurasi vercel.json sudah disertakan.
-
-## Data dan pergantian hari
-Data tersimpan melalui LocalStorage pada browser dan domain yang sama. Untuk migrasi dari website lama, buka Pengaturan, ekspor cadangan JSON, lalu impor di alamat Vercel. Nama awal netral dan bisa diubah pada profil. Saat berganti tanggal, buka ulang halaman atau klik Hari ini. Riwayat sebelumnya tidak dihapus.
+## Data
+KEY localStorage tetap ritme-habits-v1. Format cadangan dan penghitungan statistik tetap.
+Penyimpanan tetap lokal per browser/web app. Tidak menambah database, cloud sync, notifikasi atau mode offline.
+Haptic native tidak ditambahkan karena tidak dapat diandalkan pada Safari.
+Uji di perangkat: checklist dan undo, ganti hari, riwayat, tambah/edit habit, tema, cadangan/pulihkan.

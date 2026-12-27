@@ -15,8 +15,8 @@ function scheduled(h,k){let version=(h.history||[]).filter(v=>v.from<=k).sort((a
 function rangeStats(keys){let total=0,done=0;for(const k of keys.filter(k=>k<=today())){let s=dayStats(k);total+=s.total;done+=s.done}return {total,done,pct:total?Math.round(done/total*100):0}}
 function lastDays(n,end=today()){return Array.from({length:n},(_,i)=>shift(end,i-n+1))}
 function streak(h){let n=0,k=today(),first=true;for(let count=0;count<3660&&k>=h.start;count++,k=shift(k,-1)){if(!scheduled(h,k))continue;if(completed(h,k))n++;else if(first&&k===today()){first=false;continue}else break;first=false}return n}
-function flip(id,k){const logs=state.logs[k]||[];state.logs[k]=logs.includes(id)?logs.filter(x=>x!==id):[...logs,id];if(!state.logs[k].length)delete state.logs[k];save();render()}
-function toggle(id,k){const h=state.habits.find(h=>h.id===id);if(!h||k>today()||!scheduled(h,k))return;const was=completed(h,k);flip(id,k);const st=dayStats(k),all=!was&&st.total&&st.done===st.total;if(all)$(".hero")?.classList.add("celebrate");toast(was?"Ditandai belum selesai.":all?"Semua habit selesai. Ritmemu utuh!":h.name+" selesai.",()=>flip(id,k))}
+function flip(id,k){const logs=state.logs[k]||[];state.logs[k]=logs.includes(id)?logs.filter(x=>x!==id):[...logs,id];if(!state.logs[k].length)delete state.logs[k];save();render();animateHabit(id,k)}
+function toggle(id,k){const h=state.habits.find(h=>h.id===id);if(!h||k>today()||!scheduled(h,k))return;const was=completed(h,k);flip(id,k);const st=dayStats(k),all=!was&&st.total&&st.done===st.total;if(all)celebrate();toast(was?"Ditandai belum selesai.":all?"Semua habit selesai. Bagus, semua tercatat!":h.name+" selesai.",()=>flip(id,k))}
 const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
 const ICONS={Belajar:'<path d="M12 6.5C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500Zm0 0v13"/>',Rutinitas:'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>',Kesehatan:'<path d="M12 20S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15 12 20 12 20Z"/>',Personal:'<path d="M12 3.500 14.200 9.800 20.500 12l-6.300 2.200L12 20.500l-2.200-6.300L3.500 12l6.300-2.200Z"/>',Produktivitas:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'};
 const icon=h=>svg(ICONS[h.category]||ICONS.Personal), TICK=svg('<path d="m5 12.500 4.500 4.500L19 7.500"/>'), EDIT=svg('<path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"/>'), TRASH=svg('<path d="M4 7h16M10 4h4M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>');
@@ -40,7 +40,7 @@ function hero(s){const hs=state.habits.filter(h=>scheduled(h,selected)),isToday=
  return '<section class="hero"><span class="sun '+(sun.day?"":"moon")+'" style="left:'+sun.x+'%;top:'+sun.y+'%" aria-hidden="true"></span>'+
  '<svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C180 30 320 140 540 90S900 20 1200 80V160H0Z"/><path d="M0 125C220 75 400 165 660 118S1000 80 1200 125V160H0Z"/></svg>'+
  '<div class="hero-text"><h1>'+(isToday?"Selamat "+skyName()+", "+safe(state.name):fmt(date(selected),{weekday:"long",day:"numeric",month:"long"}))+'</h1><p>'+(isToday?fmt(date(selected),{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'<br>':'')+line+'</p></div>'+
- '<div class="hero-score"><strong>'+s.done+'<span>/'+s.total+'</span></strong><small>selesai</small></div>'+
+ '<div class="hero-score" aria-label="'+s.done+' dari '+s.total+' habit selesai"><div class="score-ring" style="--score:'+s.pct+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="score-track" cx="50" cy="50" r="43"/><circle class="score-fill" cx="50" cy="50" r="43" pathLength="100"/></svg><strong><b data-number="score">'+s.done+'</b><span>/'+s.total+'</span></strong></div><small>'+s.pct+'% selesai</small></div>'+
  (hs.length?'<div class="beats" role="group" aria-label="Ketuk untuk menandai selesai">'+beats+'</div>':'')+'</section>'}
 function weekStrip(){return '<div class="week-grid">'+week(selected).map((k,i)=>{const x=dayStats(k),future=k>today();return '<button class="week-day '+(k===selected?"selected ":"")+(k===today()?"is-today":"")+'" data-select="'+k+'" '+(future?"disabled":"")+' aria-pressed="'+(k===selected)+'" aria-label="'+fmt(date(k),{weekday:"long",day:"numeric",month:"long"})+', '+x.done+' dari '+x.total+' selesai"><span>'+dayNames[i]+'</span><i class="ring" style="--p:'+(future?0:x.pct)+'"><b>'+date(k).getDate()+'</b></i></button>'}).join("")+'</div>'}
 function chart(keys){return '<div class="chart" role="img" aria-label="Grafik penyelesaian: '+keys.map(k=>dayNames[dow(k)]+" "+dayStats(k).pct+"%").join(", ")+'">'+keys.map(k=>{const s=dayStats(k),f=k>today();return '<div class="bar-col'+(k===selected?" now":"")+'" title="'+k+': '+s.done+'/'+s.total+'"><b>'+(f||!s.total?"–":s.pct+"%")+'</b><div class="bar-track"><div class="bar-fill" style="height:'+(f?0:s.pct)+'%"></div></div><span>'+dayNames[dow(k)]+'</span></div>'}).join("")+'</div>'}
@@ -52,7 +52,7 @@ function dashboard(){const s=dayStats(selected),w=rangeStats(week(selected)),bes
  return hero(s)+'<div class="week-card">'+weekStrip()+period()+'</div>'+
  '<div class="layout"><section class="panel daily"><div class="panel-head"><h2>'+(selected===today()?"Daftar hari ini":"Daftar habit")+'</h2><div class="segmented">'+filters+'</div></div>'+habitList(selected,true)+'<button class="add-line" data-add>＋ Tambah kebiasaan</button></section>'+
  '<aside class="side-col"><section class="panel"><div class="duo"><div><strong>'+best+'</strong><span>hari streak terbaik saat ini</span></div><div><strong>'+w.pct+'%</strong><span>selesai minggu ini</span></div></div>'+chart(week(selected))+'<button class="text-button" data-page="analytics">Lihat statistik lengkap</button></section>'+goalPanel()+'</aside></div>'}
-function habitTable(keys,hs=state.habits){return hs.length?'<div class="table-wrap"><table class="habit-table"><thead><tr><th>Kebiasaan</th>'+keys.map(k=>'<th class="'+(k===today()?"now":"")+'">'+dayNames[dow(k)]+'<br>'+date(k).getDate()+'</th>').join("")+'<th>Selesai</th></tr></thead><tbody>'+hs.map(h=>{const ks=keys.filter(k=>k<=today()&&scheduled(h,k));return '<tr class="'+h.color+'"><td><div class="table-habit">'+habitIcon(h)+'<b>'+safe(h.name)+'</b></div></td>'+keys.map(k=>'<td>'+check(h,k)+'</td>').join("")+'<td>'+ks.filter(k=>completed(h,k)).length+'/'+ks.length+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">Belum ada kebiasaan.<br><button class="primary" data-add>Tambah habit</button></div>'}
+function habitTable(keys,hs=state.habits){return hs.length?'<div class="table-wrap"><table class="habit-table"><thead><tr><th>Kebiasaan</th>'+keys.map(k=>'<th class="'+(k===today()?"now":"")+'">'+dayNames[dow(k)]+'<br>'+date(k).getDate()+'</th>').join("")+'<th>Selesai</th></tr></thead><tbody>'+hs.map(h=>{const ks=keys.filter(k=>k<=today()&&scheduled(h,k));return '<tr class="'+h.color+'"><td><div class="table-habit">'+habitIcon(h)+'<b>'+safe(h.name)+'</b></div></td>'+keys.map(k=>'<td><span class="mobile-day">'+dayNames[dow(k)]+' '+date(k).getDate()+'</span>'+check(h,k)+'</td>').join("")+'<td><span class="mobile-total">Selesai </span>'+ks.filter(k=>completed(h,k)).length+'/'+ks.length+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">Belum ada kebiasaan.<br><button class="primary" data-add>Tambah habit</button></div>'}
 function habits(){const hs=state.habits.filter(h=>habitFilter==="Semua"||h.category===habitFilter);
  return heading("Kebiasaan","Kelola jadwal dan catatan habit kamu.",'<button class="primary" data-add>＋ Habit baru</button>')+
  '<section class="panel"><div class="panel-head"><div><h2>Pelacak mingguan</h2><p>Centang untuk menandai selesai.</p></div>'+period("week")+'</div>'+habitTable(week(selected))+'</section>'+
@@ -71,49 +71,96 @@ function analytics(){const keys=lastDays(analyticsRange),s=rangeStats(keys),best
  '<div class="analytics-grid"><section class="panel"><div class="panel-head"><h2>Tren 7 hari</h2></div>'+chart(lastDays(7))+'</section><section class="panel"><div class="panel-head"><h2>Per kebiasaan, '+analyticsRange+' hari</h2></div>'+breakdown(keys)+'</section></div>'+
  '<section class="panel"><details><summary>Riwayat harian '+analyticsRange+' hari</summary>'+keys.slice().reverse().map(k=>{const d=dayStats(k);return '<div class="setting-row"><div><h3>'+fmt(date(k),{weekday:"short",day:"numeric",month:"short"})+'</h3><p>'+d.done+'/'+d.total+' habit selesai</p></div><strong>'+(d.total?d.pct+"%":"–")+'</strong></div>'}).join("")+'</details></section>'}
 function settings(){const row=(t,p,btn)=>'<div class="setting-row"><div><h3>'+t+'</h3><p>'+p+'</p></div>'+btn+'</div>';
- return heading("Pengaturan","Sesuaikan Ritme dan kelola data pribadimu.")+'<div class="analytics-grid"><section class="panel"><div class="panel-head"><h2>Profil</h2></div><form id="profileForm"><label>Nama panggilan<input name="name" required maxlength="40" value="'+safe(state.name)+'"></label><button class="primary" type="submit">Simpan profil</button></form>'+row("Tema","Mode terang atau gelap",'<button class="secondary" data-theme-text data-theme>'+(state.theme==="dark"?"Mode terang":"Mode gelap")+'</button>')+'</section><section class="panel"><div class="panel-head"><div><h2>Data dan cadangan</h2><p>Data tersimpan di browser ini, bukan di akun cloud.</p></div></div>'+row("Ekspor JSON","Unduh semua kebiasaan dan riwayat.",'<button class="secondary" data-export>Ekspor</button>')+row("Pulihkan JSON","Ganti data dengan berkas cadangan.",'<button class="secondary" data-import>Pulihkan</button>')+row("Hapus riwayat","Habit dan jadwal tetap tersimpan.",'<button class="danger" data-reset="logs">Hapus</button>')+row("Reset semua data","Hapus habit, riwayat, dan pengaturan.",'<button class="danger" data-reset="all">Reset</button>')+'</section></div>'}
+ return heading("Pengaturan","Sesuaikan MyMomentum dan kelola data pribadimu.")+'<div class="analytics-grid"><section class="panel"><div class="panel-head"><h2>Profil</h2></div><form id="profileForm"><label>Nama panggilan<input name="name" required maxlength="40" value="'+safe(state.name)+'"></label><button class="primary" type="submit">Simpan profil</button></form>'+row("Tema","Mode terang atau gelap",'<button class="secondary" data-theme-text data-theme>'+(state.theme==="dark"?"Mode terang":"Mode gelap")+'</button>')+'</section><section class="panel"><div class="panel-head"><div><h2>Data dan cadangan</h2><p>Data tersimpan di browser ini, bukan di akun cloud.</p></div></div>'+row("Ekspor JSON","Unduh semua kebiasaan dan riwayat.",'<button class="secondary" data-export>Ekspor</button>')+row("Pulihkan JSON","Ganti data dengan berkas cadangan.",'<button class="secondary" data-import>Pulihkan</button>')+row("Hapus riwayat","Habit dan jadwal tetap tersimpan.",'<button class="danger" data-reset="logs">Hapus</button>')+row("Reset semua data","Hapus habit, riwayat, dan pengaturan.",'<button class="danger" data-reset="all">Reset</button>')+'</section></div>'}
 
 const SUN=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),MOON=svg('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/>');
 function focusKey(el){if(!el||!$("#page").contains(el)||el.tagName!=="BUTTON")return null;const a=[...el.attributes].filter(a=>a.name.startsWith("data-")).map(a=>"["+a.name+'="'+CSS.escape(a.value)+'"]').join("");return a?(el.classList.contains("beat")?".beat":el.classList.contains("check")?".check":"button")+a:null}
-function render(){const dark=state.theme==="dark",f=focusKey(document.activeElement);
+const motionOK=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
+let themeTimer,closing=false;
+const ease="cubic-bezier(.2,.75,.25,1)";
+function motion(el,frames,opts={}){if(!el||!motionOK()||!el.animate)return;return el.animate(frames,{duration:340,easing:ease,...opts})}
+function captureMotion(){
+ const root=$("#page");
+ return {page:root.dataset.page,score:Number($(".score-ring")?.style.getPropertyValue("--score")||0),num:Number($("[data-number=score]")?.textContent||0),
+ bars:$$(".bar-fill").map(x=>x.style.height),fills:$$(".fill").map(x=>x.style.width),metrics:$$(".metric strong,.duo strong").map(x=>x.textContent)};
+}
+function rollNumber(el,old){if(!el||!motionOK())return;const target=el.textContent,match=/^(\d+)(%?)$/.exec(target),prev=/^(\d+)(%?)$/.exec(String(old));if(!match||!prev||target===String(old))return;
+ const n=Number(match[1]),from=Number(prev[1]),start=performance.now();const step=now=>{if(!el.isConnected)return;const p=Math.min(1,(now-start)/360);el.textContent=Math.round(from+(n-from)*(1-Math.pow(1-p,3)))+match[2];if(p<1)requestAnimationFrame(step);else el.textContent=target};requestAnimationFrame(step);
+}
+function applyMotion(before){
+ if(!motionOK())return;
+ const fresh=before.page!==page;
+ if(fresh)$$("#page > *, #page .side-col > .panel").slice(0,14).forEach((el,i)=>motion(el,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0)"}],{delay:Math.min(i*34,160),duration:330,fill:"backwards"}));
+ const ring=$(".score-fill"),pct=Number($(".score-ring")?.style.getPropertyValue("--score")||0);
+ if(ring&&(fresh||pct!==before.score))motion(ring,[{strokeDashoffset:100-(fresh?0:before.score)},{strokeDashoffset:100-pct}],{duration:600});
+ if(!fresh)rollNumber($("[data-number=score]"),before.num);
+ $$(".bar-fill").forEach((el,i)=>{const old=fresh?"0%":before.bars[i]||"0%";if(old!==el.style.height)motion(el,[{height:old},{height:el.style.height}],{duration:480,delay:fresh?i*26:0,fill:"backwards"})});
+ $$(".fill").forEach((el,i)=>{const old=fresh?"0%":before.fills[i]||"0%";if(old!==el.style.width)motion(el,[{width:old},{width:el.style.width}],{duration:500,delay:fresh?Math.min(i*35,140):0,fill:"backwards"})});
+ $$(".metric strong,.duo strong").forEach((el,i)=>rollNumber(el,fresh?"0":before.metrics[i]||"0"));
+}
+function animateSelection(selector){
+ const item=$(selector);
+ motion(item,[{transform:"scale(.94)",opacity:.72},{transform:"scale(1.035)",opacity:1,offset:.65},{transform:"scale(1)",opacity:1}],{duration:270});
+}
+function animateSection(selector){
+ motion($(selector),[{opacity:.6,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:240});
+}
+function animateHabit(id,k){
+ if(!motionOK())return;
+ $$("[data-toggle]").filter(b=>b.dataset.toggle===id&&b.dataset.date===k).forEach(b=>{
+ const target=b.classList.contains("beat")?b.querySelector(".bar"):b;
+ motion(target,[{transform:"scale(.86)"},{transform:"scale(1.12)",offset:.55},{transform:"scale(1)"}],{duration:360});
+ if(b.getAttribute("aria-pressed")==="true")motion(b.querySelector("svg"),[{opacity:0,transform:"scale(.45)"},{opacity:1,transform:"scale(1.12)"},{opacity:1,transform:"scale(1)"}],{duration:320});
+ });
+}
+function celebrate(){const hero=$(".hero");if(!hero||!motionOK())return;hero.classList.add("celebrate");setTimeout(()=>hero.classList.remove("celebrate"),900)}
+function closeHabit(){if(!dialog.open||closing)return;if(!motionOK()){dialog.close();return}closing=true;const anim=motion(dialog,[{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(24px)"}],{duration:180,fill:"forwards"});if(!anim){closing=false;dialog.close();return}const finish=()=>{anim.oncancel=null;anim.cancel();closing=false;if(dialog.open)dialog.close()};anim.onfinish=finish;anim.oncancel=()=>{closing=false;if(dialog.open)dialog.close()}}
+function render(){const before=captureMotion();const dark=state.theme==="dark",f=focusKey(document.activeElement);
  document.body.classList.toggle("dark",dark);document.body.dataset.sky=skyName();$('meta[name="theme-color"]').content=dark?"#202725":"#f8f7f3";
  $$("[data-theme]:not([data-theme-text])").forEach(b=>b.innerHTML=dark?SUN:MOON);
  $$(".profile-name").forEach(e=>e.textContent=state.name);$$(".avatar").forEach(e=>e.textContent=state.name[0]?.toUpperCase()||"R");
  $$("nav button[data-page]").forEach(b=>{const on=b.dataset.page===page;b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
- const scroll=$(".beats")?.scrollLeft||0;
+ const scroll=$(".beats")?.scrollLeft||0,tableScroll=$(".table-wrap")?.scrollLeft||0,chipScroll=$(".chips")?.scrollLeft||0;
  $("#page").innerHTML=({dashboard,habits,calendar,analytics,settings}[page])();
- if($(".beats"))$(".beats").scrollLeft=scroll;
+ if(before.page===page){if($(".beats"))$(".beats").scrollLeft=scroll;if($(".table-wrap"))$(".table-wrap").scrollLeft=tableScroll;if($(".chips"))$(".chips").scrollLeft=chipScroll;}
+ applyMotion(before);$("#page").dataset.page=page;
  if(f)$("#page").querySelector(f)?.focus({preventScroll:true})}
-function go(p){if(!labels[p])return;page=p;if(p==="dashboard"){selected=today();dailyFilter="all"}if(p==="calendar")month=selected.slice(0,7);render();const el=$("#page");el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter");window.scrollTo({top:0,behavior:"instant"})}
+function go(p){if(!labels[p])return;page=p;if(p==="dashboard"){selected=today();dailyFilter="all"}if(p==="calendar")month=selected.slice(0,7);render();const el=$("#page");el.classList.remove("enter");window.scrollTo(0,0)}
 const dialog=$("#habitDialog"),form=$("#habitForm");
+dialog.addEventListener("close",()=>{document.body.classList.remove("dialog-open");closing=false});
+dialog.addEventListener("cancel",e=>{e.preventDefault();closeHabit()});
+$$(".logo img").forEach(img=>{const show=()=>{if(img.naturalWidth){img.hidden=false;img.previousElementSibling.hidden=true}};img.addEventListener("load",show);if(img.complete)show()});
 const IDEAS=[["Minum 8 gelas air","Kesehatan","blue"],["Latihan soal 30 menit","Belajar","purple"],["Tidur sebelum jam 11","Rutinitas","orange"],["Olahraga ringan","Kesehatan","teal"]];
 function updateDialog(){const col=form.elements.color.value;$("#swatches").innerHTML=colors.map(c=>'<button type="button" class="swatch '+c+(c===col?" selected":"")+'" data-color="'+c+'" aria-label="Warna '+c+'" aria-pressed="'+(c===col)+'"></button>').join("");$("#dayPicks").innerHTML=dayNames.map((d,i)=>'<button type="button" class="'+(editDays.includes(i)?"selected":"")+'" data-day="'+i+'" aria-pressed="'+editDays.includes(i)+'">'+d+'</button>').join("")}
-function openHabit(id){const h=state.habits.find(h=>h.id===id);form.reset();form.elements.id.value=h?.id||"";form.elements.name.value=h?.name||"";form.elements.category.value=h?.category||"Belajar";form.elements.note.value=h?.note||"";form.elements.color.value=h?.color||"purple";editDays=h?[...h.days]:[0,1,2,3,4,5,6];$("#dialogTitle").textContent=h?"Edit habit":"Habit baru";$("#ideas").innerHTML=h?"":IDEAS.map(([n],i)=>'<button type="button" data-idea="'+i+'">'+n+'</button>').join("");updateDialog();dialog.showModal();form.elements.name.focus()}
-form.addEventListener("submit",e=>{e.preventDefault();if(!editDays.length){toast("Pilih minimal satu hari.");return}const f=form.elements,h=state.habits.find(h=>h.id===f.id.value),data={name:f.name.value.trim(),category:f.category.value,note:f.note.value.trim(),color:f.color.value,days:[...editDays].sort()};if(!data.name)return;if(h){if(h.days.join()!==data.days.join()){const history=h.history?.length?[...h.history]:[{from:h.start,days:[...h.days]}];h.history=[...history.filter(v=>v.from!==today()),{from:today(),days:data.days}]}Object.assign(h,data)}else state.habits.push({id:uid(),start:today(),...data});save();dialog.close();render();toast(h?"Habit diperbarui.":"Habit baru ditambahkan.")});
+function openHabit(id){const h=state.habits.find(h=>h.id===id);form.reset();form.elements.id.value=h?.id||"";form.elements.name.value=h?.name||"";form.elements.category.value=h?.category||"Belajar";form.elements.note.value=h?.note||"";form.elements.color.value=h?.color||"purple";editDays=h?[...h.days]:[0,1,2,3,4,5,6];$("#dialogTitle").textContent=h?"Edit habit":"Habit baru";$("#ideas").innerHTML=h?"":IDEAS.map(([n],i)=>'<button type="button" data-idea="'+i+'">'+n+'</button>').join("");updateDialog();dialog.showModal();dialog.scrollTop=0;document.body.classList.add("dialog-open");if(matchMedia("(pointer:fine)").matches)form.elements.name.focus({preventScroll:true});else $("[data-close]").focus({preventScroll:true})}
+form.addEventListener("submit",e=>{e.preventDefault();if(closing)return;if(!editDays.length){toast("Pilih minimal satu hari.");return}const f=form.elements,h=state.habits.find(h=>h.id===f.id.value),data={name:f.name.value.trim(),category:f.category.value,note:f.note.value.trim(),color:f.color.value,days:[...editDays].sort()};if(!data.name)return;if(h){if(h.days.join()!==data.days.join()){const history=h.history?.length?[...h.history]:[{from:h.start,days:[...h.days]}];h.history=[...history.filter(v=>v.from!==today()),{from:today(),days:data.days}]}Object.assign(h,data)}else state.habits.push({id:uid(),start:today(),...data});save();closeHabit();render();toast(h?"Habit diperbarui.":"Habit baru ditambahkan.")});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.close!==undefined){dialog.close();return}
+ if(d.close!==undefined){closeHabit();return}
  if(d.color!==undefined){form.elements.color.value=d.color;updateDialog();return}
  if(d.day!==undefined){const n=Number(d.day);editDays=editDays.includes(n)?editDays.filter(i=>i!==n):[...editDays,n];updateDialog();return}
  if(d.preset){editDays=[...d.preset].map(Number);updateDialog();return}
  if(d.idea!==undefined){const [name,category,color]=IDEAS[d.idea];form.elements.name.value=name;form.elements.category.value=category;form.elements.color.value=color;updateDialog();return}
  if(d.page){go(d.page);return}
  if(d.toggle){toggle(d.toggle,d.date);return}
- if(d.select){selected=d.select;render();return}
+ if(d.select){selected=d.select;render();animateSelection(".week-day.selected, .calendar-day.selected");return}
  if(d.add!==undefined){openHabit();return}
  if(d.edit){openHabit(d.edit);return}
  if(d.delete){const h=state.habits.find(h=>h.id===d.delete);if(h&&confirm('Hapus "'+h.name+'" dan seluruh catatannya?')){state.habits=state.habits.filter(x=>x.id!==h.id);for(const k of Object.keys(state.logs))state.logs[k]=state.logs[k].filter(id=>id!==h.id);save();render();toast("Habit dihapus.")}return}
  if(d.shift){const n=Number(d.shift);if(d.type==="month"){const m=date(month+"-01");m.setMonth(m.getMonth()+n);const k=key(m);if(k.slice(0,7)<=today().slice(0,7)){month=k.slice(0,7);selected=month===today().slice(0,7)?today():k}}else{const k=shift(selected,n*(d.type==="week"?7:1));if(k<=today())selected=k;else if(d.type==="week"&&monday(k)<=today())selected=today()}render();return}
  if(d.today!==undefined){selected=today();month=selected.slice(0,7);render();return}
- if(d.dailyFilter){dailyFilter=d.dailyFilter;render();return}
- if(d.cat){habitFilter=d.cat;render();return}
- if(d.range){analyticsRange=Number(d.range);render();return}
- if(d.theme!==undefined){state.theme=state.theme==="dark"?"light":"dark";save();render();return}
- if(d.export!==undefined){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="ritme-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("Cadangan diunduh.");return}
+ if(d.dailyFilter){dailyFilter=d.dailyFilter;render();animateSection(".daily .habit-list, .daily .empty");return}
+ if(d.cat){habitFilter=d.cat;render();animateSection(".cards");return}
+ if(d.range){analyticsRange=Number(d.range);render();animateSection(".metrics");return}
+ if(d.theme!==undefined){document.body.classList.add("theme-changing");clearTimeout(themeTimer);themeTimer=setTimeout(()=>document.body.classList.remove("theme-changing"),320);state.theme=state.theme==="dark"?"light":"dark";save();render();return}
+ if(d.export!==undefined){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="mymomentum-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("Cadangan diunduh.");return}
  if(d.import!==undefined){$("#importFile").click();return}
  if(d.reset){if(confirm(d.reset==="logs"?"Hapus seluruh riwayat?":"Reset semua data ke pengaturan awal?")){if(d.reset==="logs")state.logs={};else state=defaults();save();render();toast("Data berhasil direset.")}}});
 document.addEventListener("submit",e=>{if(e.target.id==="goalForm"){e.preventDefault();const v=Number(e.target.elements.goal.value);if(Number.isInteger(v)&&v>=0&&v<=10000){state.goals[e.target.dataset.month]=v;save();render();toast("Target bulanan disimpan.")}return}if(e.target.id==="profileForm"){e.preventDefault();const name=e.target.elements.name.value.trim();if(!name)return;state.name=name;save();render();toast("Profil disimpan.")}});
 $("#importFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{if(file.size>5*1024*1024)throw Error("Berkas terlalu besar.");const restored=validate(JSON.parse(await file.text()));if(confirm("Ganti data sekarang dengan data cadangan?")){state=restored;save();render();toast("Cadangan berhasil dipulihkan.")}}catch(err){toast(err.message||"Cadangan tidak valid.")}});
 // Pindah ke tanggal baru jika tab dibiarkan terbuka melewati tengah malam.
 let seenDay=today();
-document.addEventListener("visibilitychange",()=>{if(document.hidden||dialog.open)return;if(seenDay!==today()){seenDay=today();selected=seenDay;month=seenDay.slice(0,7)}render()});
+function syncDay(){if(document.hidden||dialog.open)return;if(seenDay!==today()){const previous=seenDay;seenDay=today();if(selected===previous){selected=seenDay;month=seenDay.slice(0,7)}render()}else if(document.body.dataset.sky!==skyName())render()}
+document.addEventListener("visibilitychange",syncDay);
+window.addEventListener("pageshow",syncDay);
+setInterval(syncDay,30000);
 save();render();
