@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f3">
+<meta name="description" content="Ritme — tracker kebiasaan personal untuk rutinitas yang lebih teratur.">
+<title>Ritme — Habit Tracker</title>
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<a class="skip" href="#page">Lewati ke konten</a>
+<div class="shell">
+ <aside class="sidebar">
+  <button class="brand" data-page="dashboard" aria-label="Ritme, beranda"><span class="logo"><i></i><i></i><i></i></span><strong>ritme<span>.</span></strong></button>
+  <nav class="side-nav" aria-label="Navigasi utama">
+   <button data-page="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span>Hari ini</span></button>
+   <button data-page="habits"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12 5 13.5 7.5 11M3.5 18 5 19.5 7.500 17"/></svg><span>Kebiasaan</span></button>
+   <button data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+   <button data-page="analytics"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Statistik</span></button>
+  </nav>
+  <button class="primary side-add" data-add>＋ Habit baru</button>
+  <div class="side-foot">
+   <button class="profile" data-page="settings" aria-label="Pengaturan profil"><span class="avatar">P</span><span class="profile-text"><strong class="profile-name">Pengguna</strong><small>Pengaturan & cadangan</small></span></button>
+   <button class="icon-btn" data-theme aria-label="Ganti tema"></button>
+  </div>
+ </aside>
+ <header class="topbar">
+  <button class="brand" data-page="dashboard" aria-label="Ritme, beranda"><span class="logo"><i></i><i></i><i></i></span><strong>ritme<span>.</span></strong></button>
+  <div class="top-actions"><button class="icon-btn" data-theme aria-label="Ganti tema"></button><button class="profile" data-page="settings" aria-label="Pengaturan profil"><span class="avatar">P</span></button></div>
+ </header>
+ <main><div id="page" class="page" tabindex="-1"></div></main>
+ <nav class="tabbar" aria-label="Navigasi utama">
+  <button data-page="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span>Hari ini</span></button>
+  <button data-page="habits"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12 5 13.5 7.5 11M3.5 18 5 19.5 7.500 17"/></svg><span>Kebiasaan</span></button>
+  <button class="fab" data-add aria-label="Habit baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+  <button data-page="analytics"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Statistik</span></button>
+ </nav>
+</div>
+<dialog id="habitDialog" aria-labelledby="dialogTitle"><form id="habitForm">
+ <div class="dialog-head"><div><h2 id="dialogTitle">Habit baru</h2><p>Atur kebiasaan yang ingin kamu lakukan.</p></div><button class="icon-btn" type="button" data-close aria-label="Tutup">✕</button></div>
+ <input type="hidden" name="id">
+ <div class="ideas" id="ideas" aria-label="Contoh kebiasaan"></div>
+ <label>Nama kebiasaan<input required maxlength="80" name="name" placeholder="Contoh: Belajar UTBK" autocomplete="off"></label>
+ <label>Kategori<select name="category"><option>Belajar</option><option>Rutinitas</option><option>Kesehatan</option><option>Personal</option><option>Produktivitas</option></select></label>
+ <label>Catatan (opsional)<input maxlength="120" name="note" placeholder="Contoh: Review materi PPU"></label>
+ <fieldset><legend>Warna</legend><div class="swatches" id="swatches"></div><input type="hidden" name="color" value="purple"></fieldset>
+ <fieldset><legend>Jadwal</legend><div class="presets"><button type="button" data-preset="0123456">Setiap hari</button><button type="button" data-preset="01234">Hari kerja</button><button type="button" data-preset="56">Akhir pekan</button></div><div class="day-picks" id="dayPicks"></div></fieldset>
+ <div class="dialog-actions"><button type="button" class="secondary" data-close>Batal</button><button class="primary" type="submit">Simpan habit</button></div>
+</form></dialog>
+<div id="toast" role="status" aria-live="polite"><span></span><button type="button" id="undo" hidden>Urungkan</button></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script src="app.js?v=4"></script>
+</body></html>
