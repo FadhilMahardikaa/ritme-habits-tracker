@@ -268,3 +268,50 @@ body.dialog-open{overflow:hidden}
 @media(max-width:360px){.topbar .brand strong{font-size:17px}.topbar{gap:6px;padding-left:12px;padding-right:12px}.top-actions{gap:5px}.page{padding-left:10px;padding-right:10px}.hero{padding:16px 12px;grid-template-columns:minmax(0,1fr) 78px}.score-ring{width:76px}.hero-score .score-ring strong{font-size:24px}.tabbar button{font-size:9px}.tabbar .fab{width:46px;height:46px}.habit-table tr{padding:7px 2px}.mobile-day{font-size:8px}}
 @media(hover:none){.beat:hover .bar,.check:hover:not(:disabled){transform:none}.check:not(.on):hover:not(:disabled){color:transparent}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:not(:disabled):active{transform:none}}
+
+/* 4.1 Kinetic UI: expanding labels and coordinated, finite motion. */
+:root{--motion:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.16,1.32,.4,1)}
+button:not(:disabled){transition:background-color .28s var(--motion),color .2s,border-color .25s,box-shadow .3s,transform .28s var(--spring)}
+button:not(:disabled):active{transform:scale(.94)}
+.side-nav button{position:relative;overflow:hidden;transition:background-color .3s,color .25s,transform .28s var(--spring)}
+.side-nav button.active svg{animation:nav-icon-arrive .44s var(--spring)}
+@keyframes nav-icon-arrive{0%{transform:scale(.8)}55%{transform:translateY(-2px) scale(1.15)}100%{transform:scale(1)}}
+.beat .bar,.habit-row{position:relative;overflow:hidden}
+.completion-wave::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(105deg,transparent 12%,#ffffff55 47%,transparent 82%);transform:translateX(-115%);animation:completion-sweep .65s var(--motion) forwards}
+@keyframes completion-sweep{to{transform:translateX(115%)}}
+.hero.celebrate::after{content:"";pointer-events:none;position:absolute;inset:0;border:2px solid var(--lime);border-radius:inherit;animation:hero-pulse .9s var(--motion) forwards}
+@keyframes hero-pulse{0%{opacity:.9;box-shadow:inset 0 0 0 0 #d7ed8f30}100%{opacity:0;box-shadow:inset 0 0 0 16px #d7ed8f00}}
+.celebrate .beat.on .bar{animation:wave-hop .58s var(--spring) calc(var(--i)*38ms)}
+@keyframes wave-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px) scale(1.035)}}
+.segmented button,.chips button,.day-picks button,.week-day,.calendar-day{transition:background-color .32s var(--motion),color .22s,box-shadow .32s,transform .26s var(--spring)}
+.calendar-day.selected{outline:0;box-shadow:inset 0 0 0 2px var(--ink)}
+.ring{transition:background .3s}
+#toast{transform:translate(-50%,18px) scale(.95);transition:opacity .24s,transform .38s var(--spring),visibility .24s}
+#toast.show{transform:translate(-50%,0) scale(1)}
+.theme-changing,.theme-changing .panel,.theme-changing .topbar,.theme-changing .tabbar,.theme-changing .sidebar,.theme-changing .habit-card,.theme-changing .habit-row,.theme-changing .week-card,.theme-changing .metric{transition:color .38s,background-color .38s,border-color .38s,box-shadow .38s;transition-timing-function:var(--motion)}
+dialog[open]{animation:dialog-float .4s var(--motion)}
+@keyframes dialog-float{0%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:860px){
+ /* All destinations remain accessible by name while their labels retract. */
+ .tabbar{display:flex;align-items:center;gap:3px;padding:7px;isolation:isolate;overflow:visible}
+ .tabbar button:not(.fab){flex:1 1 0;min-width:44px;min-height:52px;flex-direction:row;gap:0;align-items:center;justify-content:center;white-space:nowrap;padding:0 7px;border-radius:18px;overflow:hidden;position:relative;color:var(--muted);transition:flex-grow .46s var(--motion),background-color .34s,color .26s,box-shadow .34s,transform .22s var(--spring)}
+ .tabbar button:not(.fab) svg{width:21px;height:21px;flex:0 0 21px;transition:transform .42s var(--spring);position:relative}
+ .tabbar button:not(.fab) span{display:block;max-width:0;opacity:0;overflow:hidden;transform:translateX(-7px);font-size:11px;line-height:1.15;letter-spacing:-.015em;font-weight:750;transition:max-width .43s var(--motion),opacity .18s,transform .4s var(--motion),margin .38s var(--motion);margin-left:0}
+ .tabbar button.active:not(.fab){flex-grow:2.65;gap:0;background:var(--forest);color:var(--lime);box-shadow:0 4px 10px -7px #142a26aa}
+ .tabbar button.active:not(.fab) span{max-width:100px;opacity:1;transform:translateX(0);margin-left:6px;transition-delay:0s,.10s,.04s,0s}
+ .tabbar button.active:not(.fab) svg{animation:nav-icon-arrive .44s var(--spring)}
+ .tabbar .fab{flex:0 0 50px;width:50px;height:50px;border-radius:18px;transition:transform .32s var(--spring),box-shadow .3s,background-color .22s}
+ .tabbar .fab svg{transition:transform .35s var(--spring)}.tabbar .fab:active svg{transform:rotate(45deg)}
+ .dark .tabbar button.active:not(.fab){background:#435a43;color:#eff8ac}
+ dialog[open]{animation:sheet-spring .46s var(--motion)}
+ @keyframes sheet-spring{0%{opacity:.35;transform:translateY(90px) scale(.985)}72%{opacity:1;transform:translateY(-3px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(max-width:360px){
+ .tabbar{gap:2px;padding:5px}
+ .tabbar button:not(.fab){min-width:41px;padding:0 5px}
+ .tabbar button:not(.fab) svg{width:19px;height:19px;flex-basis:19px}
+ .tabbar button.active:not(.fab){flex-grow:2.9}
+ .tabbar button.active:not(.fab) span{font-size:10px;margin-left:4px}
+ .tabbar .fab{width:44px;height:44px;flex-basis:44px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:not(:disabled):active{transform:none}}

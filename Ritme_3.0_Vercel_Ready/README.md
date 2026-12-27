@@ -1,4 +1,4 @@
-# MyMomentum 4.0 — Premium Mobile Experience
+# MyMomentum 4.1 — Kinetic Mobile Experience
 Update dari Ritme 3.0 Vercel Ready. HTML/CSS/JS statis, tanpa framework/dependensi eksternal.
 
 ## Update project Vercel yang sudah ada (jangan buat project baru)
@@ -9,6 +9,11 @@ Update dari Ritme 3.0 Vercel Ready. HTML/CSS/JS statis, tanpa framework/dependen
 5. PENTING: pertahankan apple-touch-icon.png yang sudah ada di folder GitHub itu. ZIP sumber 3.0 tidak berisi file gambar tersebut. Jangan hapus atau ganti nama folder, domain, atau logo.
 6. Commit changes dan tunggu deployment Production di Vercel berstatus Ready.
 7. Buka kembali MyMomentum dari iPhone dengan koneksi internet. Tutup lalu buka lagi jika versi lama masih tampil. Jangan hapus web app jika masih ada data yang belum dicadangkan.
+
+## Perubahan 4.1
+- Expanding label untuk tab aktif pada navigasi mobile; tab lain menjadi ikon dengan label aksesibel.
+- Transisi halaman terarah, spring micro-interaction, centang menggambar garis, efek wave saat completion, grafik bertahap, sheet animasi dan toast.
+- Animasi menghormati Reduce Motion; tidak mengubah data.
 
 ## Perubahan mobile
 - Header sticky, floating tab bar transparan, safe area untuk notch dan home indicator.
